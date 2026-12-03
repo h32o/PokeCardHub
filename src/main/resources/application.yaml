@@ -20,7 +20,21 @@ spring:
         format_sql: true
     open-in-view: false
 
+<<<<<<< Updated upstream
 app:
   jwt:
     secret: ${APP_JWT_SECRET:change-me-to-a-very-long-random-string-at-least-32-chars}
     expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000} # 24h
+=======
+jwt:
+  secret: ${JWT_SECRET:change-me-to-a-very-long-random-string-at-least-32-chars}
+  expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24h
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method   # group endpoints by HTTP verb
+    tagsSorter: alpha          # sort the sections (Series / Sets / Cards) alphabetically
+>>>>>>> Stashed changes
