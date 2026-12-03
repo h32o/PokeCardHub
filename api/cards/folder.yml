@@ -1,7 +1,8 @@
 info:
-  name: Series
+  name: Cards
   type: folder
-  seq: 1
+  seq: 3
 
 request:
   auth: inherit
+

@@ -1,11 +1,11 @@
 info:
-  name: serie
+  name: Get series by id
   type: http
-  seq: 4
+  seq: 3
 
 http:
-  method: PUT
-  url: localhost:8086/api/series{id}
+  method: GET
+  url: http://localhost:8086/api/series/swsh
   body:
     type: json
     data: ""

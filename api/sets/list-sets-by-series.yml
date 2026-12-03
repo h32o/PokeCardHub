@@ -1,11 +1,11 @@
 info:
-  name: Untitled
+  name: List sets by series
   type: http
-  seq: 1
+  seq: 4
 
 http:
-  method: POST
-  url: localhost:8086/api/sets
+  method: GET
+  url: http://localhost:8086/api/sets/api/series/swsh/sets
   body:
     type: json
     data: ""

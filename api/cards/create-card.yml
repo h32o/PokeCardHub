@@ -1,0 +1,29 @@
+info:
+  name: Create card
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8086/api/cards
+  body:
+    type: json
+    data: |-
+      {
+        "id": "swsh1-1",
+        "setId": "swsh1",
+        "localId": "1",
+        "category": "POKEMON",
+        "hp": 60,
+        "rarity": "Common",
+        "stage": "Basic",
+        "filePath": "/cards/swsh1/1.png"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
