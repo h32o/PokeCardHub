@@ -5,12 +5,7 @@ info:
 
 http:
   method: POST
-  url: localhost:8084/api/series
-  params:
-    - name: ContenType
-      value: ""
-      type: query
-      disabled: true
+  url: localhost:8086/api/series
   body:
     type: json
     data: |-
