@@ -1,14 +1,18 @@
 info:
-  name: cards
+  name: Create series
   type: http
   seq: 1
 
 http:
   method: POST
-  url: localhost:8086/api/cards
+  url: http://localhost:8086/api/series
   body:
     type: json
-    data: ""
+    data: |-
+      {
+        "id": "swsh",
+        "energies": "Water, Fire, Grass, Lightning, Psychic, Fighting, Darkness, Metal, Fairy"
+      }
   auth: inherit
 
 settings:

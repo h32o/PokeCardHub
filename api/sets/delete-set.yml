@@ -1,11 +1,14 @@
 info:
-  name: serie
+  name: Delete set
   type: http
-  seq: 2
+  seq: 6
 
 http:
-  method: GET
-  url: localhost:8086/api/series
+  method: DELETE
+  url: http://localhost:8086/api/sets/swsh1
+  body:
+    type: json
+    data: ""
   auth: inherit
 
 settings:

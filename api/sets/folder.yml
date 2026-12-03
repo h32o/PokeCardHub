@@ -1,7 +1,8 @@
 info:
-  name: Card
+  name: Sets
   type: folder
   seq: 2
 
 request:
   auth: inherit
+

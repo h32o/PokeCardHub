@@ -1,11 +1,11 @@
 info:
-  name: serie
+  name: Delete series
   type: http
   seq: 5
 
 http:
   method: DELETE
-  url: localhost:8086/api/series{id}
+  url: http://localhost:8086/api/series/swsh
   body:
     type: json
     data: ""

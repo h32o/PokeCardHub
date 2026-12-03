@@ -1,11 +1,11 @@
 info:
-  name: sets
+  name: List sets
   type: http
-  seq: 5
+  seq: 2
 
 http:
-  method: PUT
-  url: localhost:8086/api/sets/{id}
+  method: GET
+  url: http://localhost:8086/api/sets
   body:
     type: json
     data: ""

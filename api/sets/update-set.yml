@@ -1,0 +1,26 @@
+info:
+  name: Update set
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:8086/api/sets/swsh1
+  body:
+    type: json
+    data: |-
+      {
+        "id": "swsh1",
+        "seriesId": "swsh",
+        "tcgOnline": "swsh1",
+        "cardCountOfficial": 216,
+        "releaseDate": "2019-11-15"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
