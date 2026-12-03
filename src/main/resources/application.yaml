@@ -20,6 +20,7 @@ spring:
         format_sql: true
     open-in-view: false
 
-jwt:
-  secret: ${JWT_SECRET:change-me-to-a-very-long-random-string-at-least-32-chars}
-  expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24h
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:change-me-to-a-very-long-random-string-at-least-32-chars}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000} # 24h

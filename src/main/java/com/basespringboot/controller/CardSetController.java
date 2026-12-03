@@ -40,12 +40,6 @@ public class CardSetController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // Nested route: all sets of one series (REST hierarchy, course Level 1)
-    @GetMapping("/api/series/{seriesId}/sets")
-    public List<CardSetResponse> findBySeries(@PathVariable String seriesId) {
-        return cardSetService.findBySeries(seriesId).stream().map(CardSetResponse::from).toList();
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<CardSetResponse> update(@PathVariable String id,
                                                   @Valid @RequestBody CardSetRequest request) {
