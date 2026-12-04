@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,6 +24,7 @@ import com.basespringboot.service.SeriesService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+@SecurityRequirement(name = "bearerAuth")
 @Tag(name = "Series", description = "Create, read, update and delete Pokemon TCG series.")
 @RestController
 @RequestMapping("/api/series")
@@ -67,14 +69,18 @@ public class SeriesController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-<<<<<<< Updated upstream
     // Nested route: all sets of one series (REST hierarchy, course Level 1)
+    @Operation(summary = "List all sets of a series", description = "Returns every card set belonging to the given series.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Sets list",
+                    content = @Content(array = @ArraySchema(schema = @Schema(implementation = CardSetResponse.class)))),
+            @ApiResponse(responseCode = "404", description = "Series not found")
+    })
     @GetMapping("/{seriesId}/sets")
-    public List<CardSetResponse> findSetsBySeries(@PathVariable String seriesId) {
+    public List<CardSetResponse> findSetsBySeries(@Parameter(description = "Series id", example = "swsh") @PathVariable String seriesId) {
         return cardSetService.findBySeries(seriesId).stream().map(CardSetResponse::from).toList();
     }
 
-=======
     @Operation(summary = "Update a series", description = "Replaces the series with the given id.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Series updated",
@@ -82,7 +88,6 @@ public class SeriesController {
             @ApiResponse(responseCode = "400", description = "Invalid payload"),
             @ApiResponse(responseCode = "404", description = "Series not found")
     })
->>>>>>> Stashed changes
     @PutMapping("/{id}")
     public ResponseEntity<SeriesResponse> update(@Parameter(description = "Series id", example = "swsh") @PathVariable String id,
                                                  @Valid @RequestBody SeriesRequest request) {
