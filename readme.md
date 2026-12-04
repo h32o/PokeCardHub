@@ -17,7 +17,7 @@ docker compose up
 
 Compose builds the application image, starts PostgreSQL, waits for the database to become healthy, and then starts the application. On the first launch, building the image may take a few minutes.
 
-Once the application has started, it is available at <http://localhost:8080>. PostgreSQL is exposed on `localhost:5433`.
+Once the application has started, it is available at <http://localhost:8086>. PostgreSQL is exposed on `localhost:5433`.
 
 To run the containers in the background instead, use `docker-compose up -d`. To stop them, run `docker-compose down` from the project root.
 
@@ -45,7 +45,7 @@ On an empty database, a default account is created so that someone can log in an
 Log in:
 
 ```bash
-curl -X POST http://localhost:8084/api/auth/login \
+curl -X POST http://localhost:8086/api/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"username": "admin", "password": "admin123"}'
 # {"token": "...", "tokenType": "Bearer", "expiresInMs": 86400000}
@@ -54,13 +54,13 @@ curl -X POST http://localhost:8084/api/auth/login \
 Use the token for protected endpoints (`cards`, `series`, `sets`, ...):
 
 ```bash
-curl http://localhost:8084/api/cards -H 'Authorization: Bearer <token>'
+curl http://localhost:8086/api/cards -H 'Authorization: Bearer <token>'
 ```
 
 Holders of a valid token can create accounts that can then log in on their own:
 
 ```bash
-curl -X POST http://localhost:8084/api/auth/register \
+curl -X POST http://localhost:8086/api/auth/register \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <token>' \
   -d '{"username": "ash", "password": "pikapika"}'

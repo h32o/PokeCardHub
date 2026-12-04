@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.basespringboot.dto.CardRequest;
 import com.basespringboot.dto.CardResponse;
+import com.basespringboot.dto.CardSearchCriteria;
 import com.basespringboot.service.CardService;
 
 import jakarta.validation.Valid;
@@ -31,8 +32,20 @@ public class CardController {
     }
 
     @GetMapping
-    public List<CardResponse> findAll() {
-        return cardService.findAll().stream().map(CardResponse::from).toList();
+    public List<CardResponse> findAll(
+            @RequestParam(required = false) String set,
+            @RequestParam(required = false) String series,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String rarity,
+            @RequestParam(required = false) Integer hpMin,
+            @RequestParam(required = false) Integer hpMax,
+            @RequestParam(required = false) String stage,
+            @RequestParam(required = false) Integer retreat,
+            @RequestParam(name = "dex_id", required = false) Integer dexId,
+            @RequestParam(name = "regulation_mark", required = false) String regulationMark) {
+        CardSearchCriteria criteria = new CardSearchCriteria(set, series, category, rarity,
+                hpMin, hpMax, stage, retreat, dexId, regulationMark);
+        return cardService.findAll(criteria).stream().map(CardResponse::from).toList();
     }
 
     @GetMapping("/{id}")
