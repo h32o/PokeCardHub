@@ -3,18 +3,19 @@ package com.basespringboot.service;
 import java.util.List;
 import java.util.Optional;
 
+import com.basespringboot.dto.AttackAbilityCriteria;
 import com.basespringboot.dto.CardRequest;
-import com.basespringboot.entity.Card;
+import com.basespringboot.dto.CardResponse;
 
 public interface CardService {
 
-    Optional<Card> create(CardRequest request);
+    Optional<CardResponse> create(CardRequest request);
 
-    Optional<Card> getById(String id);
+    Optional<CardResponse> getById(String id);
 
-    List<Card> findAll();
+    List<CardResponse> findAll(AttackAbilityCriteria criteria);
 
-    Optional<Card> update(String id, CardRequest request);
+    Optional<CardResponse> update(String id, CardRequest request);
 
     boolean delete(String id);
 
