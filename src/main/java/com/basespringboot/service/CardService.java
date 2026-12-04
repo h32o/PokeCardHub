@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.basespringboot.dto.CardRequest;
+import com.basespringboot.dto.CardSearchCriteria;
 import com.basespringboot.entity.Card;
 
 public interface CardService {
@@ -12,7 +13,7 @@ public interface CardService {
 
     Optional<Card> getById(String id);
 
-    List<Card> findAll();
+    List<Card> findAll(CardSearchCriteria criteria);
 
     Optional<Card> update(String id, CardRequest request);
 
