@@ -21,7 +21,10 @@ import com.basespringboot.repository.CardRepository;
 import com.basespringboot.service.CardService;
 import com.basespringboot.service.CardSetService;
 
+import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.jpa.domain.Specification;
 
 @Service
 @Transactional

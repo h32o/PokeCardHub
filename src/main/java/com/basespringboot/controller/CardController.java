@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import com.basespringboot.dto.AttackAbilityCriteria;
 import com.basespringboot.dto.CardRequest;
 import com.basespringboot.dto.CardResponse;
+import com.basespringboot.dto.CardSearchCriteria;
 import com.basespringboot.service.CardService;
 
 import jakarta.validation.Valid;
