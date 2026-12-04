@@ -1,0 +1,40 @@
+info:
+  name: Search cards by attack/ability
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8086/api/cards?damageMin=60&costCount=2
+  auth: inherit
+
+params:
+  - name: damageMin
+    type: query
+    value: "60"
+  - name: damageMax
+    type: query
+    value: ""
+    disabled: true
+  - name: cost
+    type: query
+    value: "Fire"
+    disabled: true
+  - name: costCount
+    type: query
+    value: "2"
+  - name: abilityName
+    type: query
+    value: "static"
+    disabled: true
+  - name: abilityType
+    type: query
+    value: "Ability"
+    disabled: true
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

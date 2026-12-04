@@ -1,5 +1,8 @@
 package com.basespringboot.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -75,4 +78,37 @@ public class Card {
 
     @Column(name = "file_path", nullable = false)
     private String filePath;
+
+    // Card (1) -> (N) Attack
+    @OneToMany(mappedBy = "card", cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE },
+            orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderColumn(name = "position")
+    private List<CardAttack> attacks = new ArrayList<>();
+
+    // Card (1) -> (N) Ability
+    @OneToMany(mappedBy = "card", cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REMOVE },
+            orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderColumn(name = "position")
+    private List<CardAbility> abilities = new ArrayList<>();
+
+    // Keep both sides of the bidirectional relation in sync
+    public void addAttack(CardAttack attack) {
+        attacks.add(attack);
+        attack.setCard(this);
+    }
+
+    public void removeAttack(CardAttack attack) {
+        attacks.remove(attack);
+        attack.setCard(null);
+    }
+
+    public void addAbility(CardAbility ability) {
+        abilities.add(ability);
+        ability.setCard(this);
+    }
+
+    public void removeAbility(CardAbility ability) {
+        abilities.remove(ability);
+        ability.setCard(null);
+    }
 }

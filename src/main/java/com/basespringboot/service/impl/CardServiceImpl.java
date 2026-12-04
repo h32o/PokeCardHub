@@ -1,15 +1,22 @@
 package com.basespringboot.service.impl;
 
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.basespringboot.dto.AbilityRequest;
+import com.basespringboot.dto.AttackAbilityCriteria;
+import com.basespringboot.dto.AttackRequest;
 import com.basespringboot.dto.CardRequest;
-import com.basespringboot.dto.CardSearchCriteria;
+import com.basespringboot.dto.CardResponse;
 import com.basespringboot.entity.Card;
+import com.basespringboot.entity.CardAbility;
+import com.basespringboot.entity.CardAttack;
+import com.basespringboot.entity.CardSet;
+import com.basespringboot.repository.AttackAbilitySpecification;
 import com.basespringboot.repository.CardRepository;
 import com.basespringboot.service.CardService;
 import com.basespringboot.service.CardSetService;
@@ -28,65 +35,31 @@ public class CardServiceImpl implements CardService {
     private final CardSetService cardSetService;
 
     @Override
-    public Optional<Card> create(CardRequest request) {
+    public Optional<CardResponse> create(CardRequest request) {
         if (!isValid(request, null)) {
             return Optional.empty();
         }
         return cardSetService.getById(request.setId())
-                .map(set -> cardRepository.save(toCard(request, set)));
+                .map(set -> CardResponse.from(cardRepository.save(toCard(request, set))));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Card> getById(String id) {
-        return cardRepository.findById(id);
+    public Optional<CardResponse> getById(String id) {
+        return cardRepository.findById(id).map(CardResponse::from);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Card> findAll(CardSearchCriteria criteria) {
-        return cardRepository.findAll(matching(criteria));
-    }
-
-    private Specification<Card> matching(CardSearchCriteria criteria) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            if (criteria.setId() != null) {
-                predicates.add(cb.equal(root.get("cardSet").get("id"), criteria.setId()));
-            }
-            if (criteria.seriesId() != null) {
-                predicates.add(cb.equal(root.get("cardSet").get("series").get("id"), criteria.seriesId()));
-            }
-            if (criteria.category() != null) {
-                predicates.add(cb.equal(root.get("category"), criteria.category()));
-            }
-            if (criteria.rarity() != null) {
-                predicates.add(cb.equal(root.get("rarity"), criteria.rarity()));
-            }
-            if (criteria.hpMin() != null) {
-                predicates.add(cb.greaterThanOrEqualTo(root.get("hp"), criteria.hpMin()));
-            }
-            if (criteria.hpMax() != null) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("hp"), criteria.hpMax()));
-            }
-            if (criteria.stage() != null) {
-                predicates.add(cb.equal(root.get("stage"), criteria.stage()));
-            }
-            if (criteria.retreat() != null) {
-                predicates.add(cb.equal(root.get("retreat"), criteria.retreat()));
-            }
-            if (criteria.dexId() != null) {
-                predicates.add(cb.equal(root.get("dexId"), criteria.dexId()));
-            }
-            if (criteria.regulationMark() != null) {
-                predicates.add(cb.equal(root.get("regulationMark"), criteria.regulationMark()));
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
+    public List<CardResponse> findAll(AttackAbilityCriteria criteria) {
+        return cardRepository.findAll(AttackAbilitySpecification.matching(criteria))
+                .stream()
+                .map(CardResponse::from)
+                .toList();
     }
 
     @Override
-    public Optional<Card> update(String id, CardRequest request) {
+    public Optional<CardResponse> update(String id, CardRequest request) {
         if (!isValid(request, id)) {
             return Optional.empty();
         }
@@ -96,7 +69,7 @@ public class CardServiceImpl implements CardService {
                     card.setHp(request.hp());
                     card.setRarity(request.rarity());
                     card.setStage(request.stage());
-                    return card;
+                    return CardResponse.from(card);
                 });
     }
 
@@ -123,18 +96,22 @@ public class CardServiceImpl implements CardService {
             return false;
         }
 
-        if (request.hp() != null && !"POKEMON".equals(request.category())) {
-            return false;
-        }
-
-        if (request.stage() != null && !"POKEMON".equals(request.category())) {
-            return false;
+        if (!"POKEMON".equals(request.category())) {
+            if (request.hp() != null || request.stage() != null) {
+                return false;
+            }
+            if (request.attacks() != null && !request.attacks().isEmpty()) {
+                return false;
+            }
+            if (request.abilities() != null && !request.abilities().isEmpty()) {
+                return false;
+            }
         }
 
         return true;
     }
 
-    private Card toCard(CardRequest request, com.basespringboot.entity.CardSet set) {
+    private Card toCard(CardRequest request, CardSet set) {
         Card card = new Card();
         card.setId(request.id());
         card.setCardSet(set);
@@ -144,6 +121,36 @@ public class CardServiceImpl implements CardService {
         card.setRarity(request.rarity());
         card.setStage(request.stage());
         card.setFilePath(request.filePath());
+
+        if (request.attacks() != null) {
+            for (AttackRequest attackRequest : request.attacks()) {
+                card.addAttack(toAttack(attackRequest));
+            }
+        }
+        if (request.abilities() != null) {
+            for (AbilityRequest abilityRequest : request.abilities()) {
+                card.addAbility(toAbility(abilityRequest));
+            }
+        }
         return card;
+    }
+
+    private CardAttack toAttack(AttackRequest request) {
+        CardAttack attack = new CardAttack();
+        attack.setName(request.name());
+        attack.setDamage(request.damage());
+        attack.setText(request.text());
+        List<String> cost = request.cost() == null ? List.of() : request.cost();
+        attack.setConvertedCost(cost.size());
+        attack.setCostTypes(new LinkedHashSet<>(cost));
+        return attack;
+    }
+
+    private CardAbility toAbility(AbilityRequest request) {
+        CardAbility ability = new CardAbility();
+        ability.setType(request.type());
+        ability.setName(request.name());
+        ability.setText(request.text());
+        return ability;
     }
 }

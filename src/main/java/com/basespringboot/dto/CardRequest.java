@@ -1,5 +1,8 @@
 package com.basespringboot.dto;
 
+import java.util.List;
+
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -13,5 +16,7 @@ public record CardRequest(
         @Min(0) Integer hp,
         String rarity,
         String stage,
-        @NotBlank String filePath) {
+        @NotBlank String filePath,
+        @Valid List<AttackRequest> attacks,
+        @Valid List<AbilityRequest> abilities) {
 }
