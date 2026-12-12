@@ -1,0 +1,32 @@
+info:
+  name: Register
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8086/api/auth/register
+  body:
+    type: json
+    data: |-
+      {
+        "username": "ash",
+        "email": "ash@pokehub.dev",
+        "password": "pikachu123"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+runtime:
+  scripts:
+    - type: after-request
+      code: |-
+        test("register returns 201 (or 409 if the account already exists)", () => {
+          expect([201, 409]).to.include(res.getStatus());
+        });

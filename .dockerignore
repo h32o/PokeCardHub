@@ -1,0 +1,25 @@
+# Build output and local data: never send these to the daemon (the image builds its own JAR)
+target/
+data/
+
+# Version control and tooling metadata
+.git/
+.gitattributes
+.gitignore
+.idea/
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+
+# Maven wrapper: the builder image already provides Maven 3.10.0
+.mvn/
+mvnw
+mvnw.cmd
+
+# Docs and API collections
+*.md
+api/

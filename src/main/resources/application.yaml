@@ -1,5 +1,5 @@
 server:
-  port: 8084
+  port: 8086
 
 spring:
   application:
@@ -13,9 +13,14 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: true
     properties:
       hibernate:
         format_sql: true
     open-in-view: false
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:change-me-to-a-very-long-random-string-at-least-32-chars}
+    expiration-ms: ${APP_JWT_EXPIRATION_MS:86400000} # 24h
