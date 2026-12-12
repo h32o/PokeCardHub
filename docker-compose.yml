@@ -34,7 +34,7 @@ services:
       DB_USER: postgres
       DB_PASSWORD: postgrespassword
     ports:
-      - "8080:8086"
+      - "8084:8086" # host 8084 -> app on 8086 inside the container
 
   adminer:
     image: adminer:latest

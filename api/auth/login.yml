@@ -1,0 +1,36 @@
+info:
+  name: Login
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8086/api/auth/login
+  body:
+    type: json
+    data: |-
+      {
+        "email": "admin@pokehub.dev",
+        "password": "admin123"
+      }
+  auth: none
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+runtime:
+  scripts:
+    - type: after-request
+      code: |-
+        const body = res.getBody();
+        if (body && body.token) {
+          bru.setVar("token", body.token);
+        }
+        test("login returns 200 and stores the token in {{token}}", () => {
+          expect(res.getStatus()).to.equal(200);
+          expect(body && body.token).to.be.a("string");
+        });

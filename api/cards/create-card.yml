@@ -19,7 +19,10 @@ http:
         "stage": "Basic",
         "filePath": "/cards/swsh1/1.png"
       }
-  auth: inherit
+  auth: none
+  headers:
+    - name: Authorization
+      value: "Bearer {{token}}"
 
 settings:
   encodeUrl: true
@@ -27,3 +30,20 @@ settings:
   followRedirects: true
   maxRedirects: 5
   forwardAuthorizationHeader: false
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        if (!bru.getVar("token")) {
+          const res = await bru.sendRequest({
+            url: "http://localhost:8086/api/auth/login",
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            data: JSON.stringify({ email: "admin@pokehub.dev", password: "admin123" })
+          });
+          const body = res.body ?? res.data;
+          if (body && body.token) {
+            bru.setVar("token", body.token);
+          }
+        }

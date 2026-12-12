@@ -2,6 +2,12 @@ opencollection: 1.0.0
 
 info:
   name: PokeCardHub
+
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
+
 config:
   proxy:
     inherit: true

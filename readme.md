@@ -12,14 +12,22 @@ A Spring Boot application called PokeCardHub, designed for managing Pokémon car
 From the project root, run:
 
 ```bash
-docker compose up
+docker compose up -d
 ```
 
 Compose builds the application image, starts PostgreSQL, waits for the database to become healthy, and then starts the application. On the first launch, building the image may take a few minutes.
 
-Once the application has started, it is available at <http://localhost:8080>. PostgreSQL is exposed on `localhost:5433`.
+The containerized application is published on <http://localhost:8084>. PostgreSQL is exposed on `localhost:5433` and Adminer on `localhost:8081`.
 
-To run the containers in the background instead, use `docker-compose up -d`. To stop them, run `docker-compose down` from the project root.
+To run the application from Maven or your IDE instead, run:
+
+```bash
+./mvnw spring-boot:run
+```
+
+That serves the application on <http://localhost:8086> and connects to the same PostgreSQL instance on `localhost:5433`. Both can run at once because they use different host ports; they share one database, so avoid starting both at the same moment while the schema is being created.
+
+To stop the containers, run `docker compose down` from the project root.
 
 The Compose configuration uses a named volume (`postgres_data`) to retain database data when the containers are stopped.
 
@@ -38,35 +46,42 @@ The `-v` option deletes the database volume, so **all stored database data will 
 
 ## Authentication (JWT)
 
-All endpoints under `/api/` require a valid JWT sent in the `Authorization` header, except `POST /api/auth/login` which is the only way to obtain a first token. A token is valid for the duration configured by `jwt.expiration-ms` in `application.yaml` (24h by default).
+A token is valid for the duration configured by `app.jwt.expiration-ms` in `application.yaml` (24h by default). On an empty database, a default admin account is seeded: **admin@pokehub.dev / admin123** (username `admin`, role `ADMIN`), plus a small demo catalog.
 
-On an empty database, a default account is created so that someone can log in and get the first token: **admin / admin123** (override with the `ADMIN_USERNAME` / `ADMIN_PASSWORD` environment variables).
+Access policy:
 
-Log in:
+- **Public (no token):** `POST /api/auth/login`, `POST /api/auth/register`, and all `GET` endpoints on `/api/cards/**`, `/api/sets/**`, `/api/series/**`.
+- **Any authenticated user:** `GET /api/auth/me` and any other endpoint not listed above, called with `Authorization: Bearer <token>`.
+- **ADMIN role required:** `POST`, `PUT` and `DELETE` on `/api/cards/**`, `/api/sets/**`, `/api/series/**`.
+
+The examples below target the locally run application on port 8086. Use 8084 instead to reach the containerized one.
+
+Register an account (returns a token right away):
 
 ```bash
-curl -X POST http://localhost:8084/api/auth/login \
+curl -X POST http://localhost:8086/api/auth/register \
   -H 'Content-Type: application/json' \
-  -d '{"username": "admin", "password": "admin123"}'
-# {"token": "...", "tokenType": "Bearer", "expiresInMs": 86400000}
+  -d '{"username": "ash", "email": "ash@pokecardhub.com", "password": "Pikachu!123"}'
+# {"token": "...", "tokenType": "Bearer", "user": {...}}
 ```
 
-Use the token for protected endpoints (`cards`, `series`, `sets`, ...):
+Log in with email and password:
 
 ```bash
-curl http://localhost:8084/api/cards -H 'Authorization: Bearer <token>'
-```
-
-Holders of a valid token can create accounts that can then log in on their own:
-
-```bash
-curl -X POST http://localhost:8084/api/auth/register \
+curl -X POST http://localhost:8086/api/auth/login \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer <token>' \
-  -d '{"username": "ash", "password": "pikapika"}'
+  -d '{"email": "admin@pokehub.dev", "password": "admin123"}'
+# {"token": "...", "tokenType": "Bearer", "user": {...}}
 ```
 
-Status codes: `401` when the token is missing, invalid or expired, or when the credentials are wrong; `409` when registering a username that already exists.
+Read the catalog anonymously, or use a token for `GET /api/auth/me`:
+
+```bash
+curl http://localhost:8086/api/cards
+curl http://localhost:8086/api/auth/me -H 'Authorization: Bearer <token>'
+```
+
+Status codes: `401` when the token is missing, invalid or expired, or when the credentials are wrong; `403` when the token is valid but the account lacks the ADMIN role for a write; `409` when registering an email that already exists; `400` on validation errors.
 
 ## Names
 - Delplace Hugo
